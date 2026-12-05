@@ -1,6 +1,12 @@
 # Release 2026-12-05 · GA4 only after consent, Pricing FAQ, first topic page (theme 2.5.0 / 2.5.1)
 
-**2.5.1** adds the seed for the machine and fault pages (sample: Fans, as drafts) on top of 2.5.0. **2.5.2** fixes FAQ blocks that the seeds left without questions on production. **2.5.3** redesigns the topic pages. Deploy 2.5.3.
+**2.5.1** adds the seed for the machine and fault pages (sample: Fans, as drafts) on top of 2.5.0. **2.5.2** fixes FAQ blocks that the seeds left without questions on production. **2.5.3** redesigns the topic pages. **2.5.4** adds the Polish Terms of Use. Deploy 2.5.4.
+
+### 2.5.4 · Polish Terms of Use
+
+Viezo's Polish text (2026-12) goes on /pl/warunki-korzystania-z-serwisu/, via seed `seo-pl-terms` and the source file `seeds/assets/seo/terms-pl.html`. It's formatted like the English page: date line, numbered H2 sections, lists, links. The pasted text started at section 1's second paragraph, so three things were added to mirror the English version, **for Viezo to check**: "Ostatnia aktualizacja: 26 października 2026 r.", "1. Wprowadzenie", and the first sentence defining the Website and Viezo. The seed only fills the page while it's empty (under 100 words). With text, the page becomes indexable automatically.
+
+**After uploading:** run "SEO: Polish Terms of Use text". Expect "Page #… filled (… words)". Then the page source shows `index, follow`.
 
 ### 2.5.3 · Topic page redesign
 

@@ -15,7 +15,7 @@ Client-side to-do list (Bing, Google Business Profile, Crunchbase, Wikidata, Lin
 | T-03 | Re-encode home videos (hero 49 MB → 3–5 MB, poster, lazy-load second video) | Dev | S | H | done 2026-10-14 | audit |
 | T-04 | Images to WebP: WebP Express plugin (decided 2026-10-14) | Dev | S | M | done 2026-10-14 (WebP Express, uploads; e.g. 291 KB PNG card → 26 KB) | audit |
 | T-05 | hreflang x-default, PL archive description, missing translation link | Dev | S | L | done: x-default + PL archive live; PL granulator published by Viezo | audit |
-| T-06 | Noindex empty Terms pages; merge 4 EU funding posts into EU page | Dev | S | L | done: EN Terms now has text (indexable again automatically); PL Terms still empty → noindex; EU posts stay | audit |
+| T-06 | Noindex empty Terms pages; merge 4 EU funding posts into EU page | Dev | S | L | done: EN Terms has text; PL Terms text ready in 2.5.4 (seed seo-pl-terms); EU posts stay | audit |
 | S-01 | Organization schema (logo, Vilnius address, sameAs LinkedIn etc.); `name` + `alternateName` "Viezo UAB" and `url` viezo.lt to separate the brand from the unrelated viezo.com | Dev | S | H | done 2026-10-14 | audit, comp/tractian |
 | S-02 | Product / SoftwareApplication schema for Sonora | Dev | S | H | done 2026-10-14 | audit |
 | S-03 | Article schema on case studies (client, industry as about/mentions) | Dev | S | H | done 2026-10-14 | audit |
