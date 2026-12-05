@@ -6,10 +6,17 @@ Started 2026-12-05 · Status: **sample (Fans, EN + PL) ready for review; remaini
 
 A page that answers what people search for, by machine or by fault (e.g. "fan vibration monitoring", "exhaust fan bearing"). Each page has:
 
-1. A header with a heading (H1), a short subtitle, a photo from one of its case studies, and a "Build my setup" button to the Pricing builder.
-2. A short explanation: which faults occur on this machine, how vibration monitoring detects them, and how Sonora is installed and works. Only approved facts.
-3. The matching case studies, as cards.
-4. 2–3 questions with answers (shown as an FAQ, and sent to search engines as FAQ data).
+Built only from the designed blocks the Sonora page uses (redesigned 2026-12-05 after the first draft looked off):
+
+1. Header with the topic photo from Sonora's "Monitored equipment" set, the H1, a subtitle and a "Build my setup" button.
+2. "Why monitor …": short intro next to a real photo from one of the case studies.
+3. The faults as cards.
+4. "How Sonora monitors …": installation and how it works, next to Sonora's sensor and gateway photo, with a "Build my setup" button.
+5. "Validated defects in the dashboard", next to the dashboard screenshot.
+6. The matching case studies, as cards.
+7. 2–3 questions with answers (FAQ, also sent to search engines as FAQ data).
+
+Photos for the other topics exist in the same set: factory-motors, factory-gearboxes, factory-compressors, factory-pumps, factory-bearings.
 
 Nothing existing changes: case studies, their URLs and other pages stay as they are. The pages are created as drafts by the seed `seo-topic-pages` and published after review.
 

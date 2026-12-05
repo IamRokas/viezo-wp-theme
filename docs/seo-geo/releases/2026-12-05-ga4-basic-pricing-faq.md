@@ -1,6 +1,22 @@
 # Release 2026-12-05 · GA4 only after consent, Pricing FAQ, first topic page (theme 2.5.0 / 2.5.1)
 
-**2.5.1** adds the seed for the machine and fault pages (sample: Fans, as drafts) on top of 2.5.0. **2.5.2** fixes FAQ blocks that the seeds left without questions on production. Deploy 2.5.2.
+**2.5.1** adds the seed for the machine and fault pages (sample: Fans, as drafts) on top of 2.5.0. **2.5.2** fixes FAQ blocks that the seeds left without questions on production. **2.5.3** redesigns the topic pages. Deploy 2.5.3.
+
+### 2.5.3 · Topic page redesign
+
+The first Fans draft used the theme's plain default page layout: misaligned subtitle and button, oversized headings, a single text column and no images. Topic pages are now built only from the designed blocks the Sonora page uses:
+- header with the topic photo (factory-fans.jpg from Sonora's "Monitored equipment"), with the subtitle and button inside the header;
+- "Why monitor …" with a case-study photo;
+- the faults as cards;
+- "How Sonora monitors …" with Sonora's sensor and gateway photo and a "Build my setup" button;
+- "Validated defects in the dashboard" with the dashboard screenshot;
+- then the case studies and the FAQ.
+
+Images are found by file name, so they work on any site. Re-running the seed **rebuilds pages that are still drafts**; published pages are never rebuilt.
+
+The right-image block's button used `button blue-transparent`, a class with no styles (a leftover), so it showed as plain blue text. It now uses the site's standard `button outline-black`. No live page used that button.
+
+**After uploading 2.5.3:** run "SEO: machine and fault pages (drafts)" again. Expect "fans/en: draft #… rebuilt (6 case studies, images: header ok, intro ok, how ok, dashboard ok)", then preview the drafts.
 
 ### 2.5.2 · Empty FAQ blocks
 

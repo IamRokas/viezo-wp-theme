@@ -62,7 +62,7 @@ if ($variant === 'full-screen-size') {
             <?php if (!empty($button)):
 				$target = (!empty($button['target']) ? 'target="' . esc_attr($button['target']) . '"' : '');
 			?>
-            <a href="<?= esc_url($button['url']); ?>" class="button blue-transparent mt-32" <?= $target; ?>>
+            <a href="<?= esc_url($button['url']); ?>" class="button outline-black mt-32" <?= $target; ?>>
                 <?= esc_html($button['title']); ?>
             </a>
             <?php endif; ?>
