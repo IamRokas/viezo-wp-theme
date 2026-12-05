@@ -4,6 +4,13 @@ Sąrašas darbų, kuriuos atlieka Viezo (reikia jūsų paskyrų, prieigų ar spr
 
 **Svarbiausia taisyklė:** visur naudokite tą patį pavadinimą ir adresą: **Viezo** (teisinis pavadinimas **UAB Viezo**), svetainė **https://viezo.lt**. Niekur nenurodykite viezo.com ar viezo.co: tai kitos, su jumis nesusijusios svetainės, ir Google jau painioja Viezo su kitomis panašiai pavadintomis įmonėmis.
 
+## Būsena 2026-12-05 (jūsų atsakymai)
+
+- **Atlikta:** Bing Webmaster Tools, LinkedIn aprašymas, Google Business Profile, YouTube (@Viezo, įtrauktas į svetainės duomenis), lenkiškas „Terms of Use“ tekstas (Notion, laukia įkėlimo).
+- **Vėliau, su DP:** Dealroom ir Crunchbase (profilis jau yra).
+- **Partneriai:** Ruven paprašytas; LINPRA jau nurodo į viezo.lt (mūsų patikrinimas klydo); Sujan puslapis apie Powerail, kol kas nekeičiame; Elektor neįmanoma.
+- **Sprendimai:** Tidio visada įjungtas; Google Analytics iki sutikimo nieko nesiunčia (2.5.0); Pricing tekstas įdėtas kaip DUK (2.5.0).
+
 ## Kas jau yra: patikrinta 2026-10-29
 
 | Kur | Būsena | Ką daryti |

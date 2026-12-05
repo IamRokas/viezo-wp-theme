@@ -4,10 +4,10 @@
  *
  * - Measurement ID: Settings → Viezo Settings → Analytics (field "GA4 Measurement ID"),
  *   falling back to VZO_GA4_DEFAULT_ID. Enter "off" to disable.
- * - Analytics cookies stay off until the visitor clicks "Accept all" in the cookie banner
- *   (inc/consent.php, localStorage "vzo_consent"); until then GA4 only receives cookieless pings.
- *   The banner sends the consent updates (grant, or revoke from "Cookie settings").
- *   Ads storage is always denied (no ads tracking on this site).
+ * - Nothing is loaded or sent before the visitor clicks "Accept all" in the cookie banner
+ *   (inc/consent.php, localStorage "vzo_consent"): Viezo chose "basic" consent mode, 2026-12-05.
+ *   Until then window.gtag is a no-op, so events (e.g. from the setup builder) are dropped, not
+ *   queued for later. After consent, vzoLoadGa4() loads gtag.js. Ads storage is always denied.
  * - The setup builder (src/js/templates/setup-builder.js) sends its funnel events via gtag().
  *
  * @package Viezo
@@ -40,28 +40,48 @@ function vzo__ga4_tag() {
 		return;
 	}
 	?>
-	<!-- Google Analytics 4 (Consent Mode: analytics cookies only after "Accept all" in the cookie banner) -->
+	<!-- Google Analytics 4: loaded only after "Accept all" in the cookie banner (basic consent mode) -->
 	<script>
-	window.dataLayer = window.dataLayer || [];
-	function gtag(){dataLayer.push(arguments);}
 	(function () {
-		var accepted = false;
+		var GA4_ID = <?php echo wp_json_encode( $id ); ?>;
+		var loaded = false;
+
+		// Before consent: a no-op, so nothing is queued and sent later.
+		window.gtag = function () {};
+
+		window.vzoLoadGa4 = function () {
+			if (loaded) {
+				return;
+			}
+			loaded = true;
+			window.dataLayer = window.dataLayer || [];
+			window.gtag = function () { window.dataLayer.push(arguments); };
+			window.gtag('consent', 'default', {
+				analytics_storage: 'granted',
+				ad_storage: 'denied',
+				ad_user_data: 'denied',
+				ad_personalization: 'denied'
+			});
+			window.gtag('js', new Date());
+			window.gtag('config', GA4_ID);
+			var script = document.createElement('script');
+			script.async = true;
+			script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA4_ID);
+			document.head.appendChild(script);
+		};
+
+		window.vzoGa4Loaded = function () { return loaded; };
+
+		// Returning visitors who already accepted: load right away.
 		try {
 			var stored = JSON.parse(window.localStorage.getItem('vzo_consent') || 'null');
-			accepted = stored ? stored.choice === 'all' && Date.now() - stored.at < 31536000000 : window.localStorage.getItem('GlowCookies') === '1';
+			var accepted = stored ? stored.choice === 'all' && Date.now() - stored.at < 31536000000 : window.localStorage.getItem('GlowCookies') === '1';
+			if (accepted) {
+				window.vzoLoadGa4();
+			}
 		} catch (e) {}
-		gtag('consent', 'default', {
-			analytics_storage: accepted ? 'granted' : 'denied',
-			ad_storage: 'denied',
-			ad_user_data: 'denied',
-			ad_personalization: 'denied',
-			wait_for_update: 500
-		});
 	})();
-	gtag('js', new Date());
-	gtag('config', <?php echo wp_json_encode( $id ); ?>);
 	</script>
-	<script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo esc_attr( rawurlencode( $id ) ); ?>"></script>
 	<?php
 }
 add_action( 'wp_head', 'vzo__ga4_tag', 1 );

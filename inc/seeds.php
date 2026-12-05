@@ -255,3 +255,125 @@ function vzo__seed_import_image( $filename ) {
 
 	return (int) $id;
 }
+
+/**
+ * Add an FAQ block (partials/blocks/faq.php) to every page using a template, per language.
+ *
+ * Existing blocks are kept exactly as stored (raw values). Pages that already have an FAQ block
+ * are skipped, so re-running never adds a second one. Writes each translation separately with
+ * Polylang's field sync off (see docs/seeds.md).
+ *
+ * @param string $template Page template, e.g. 'templates/powertrack.php'.
+ * @param array  $content  Per language: [ 'title' => string, 'items' => [ [ question, answer HTML ], … ] ].
+ * @param string $before   Insert before the first block with this layout; at the end when absent.
+ * @return string Report.
+ */
+function vzo__seed_add_faq_block( $template, array $content, $before = '' ) {
+	$blocks_key = 'field_622ba61b52bfa'; // Blocks → blocks (flexible content).
+	$field      = acf_get_field( $blocks_key );
+	$layout     = null;
+
+	foreach ( (array) ( $field['layouts'] ?? [] ) as $candidate ) {
+		if ( 'faq' === $candidate['name'] ) {
+			$layout = $candidate;
+		}
+	}
+
+	if ( ! $layout ) {
+		throw new RuntimeException( 'The FAQ layout is missing from the Blocks field group (acf-json/field-groups/blocks.json).' );
+	}
+
+	// Sub-field keys by name, read from the field group so they are never hardcoded.
+	$keys = [];
+
+	foreach ( $layout['sub_fields'] as $sub ) {
+		$keys[ $sub['name'] ] = $sub['key'];
+
+		foreach ( (array) ( $sub['sub_fields'] ?? [] ) as $child ) {
+			$keys[ $sub['name'] . '.' . $child['name'] ] = $child['key'];
+		}
+	}
+
+	$pages = get_posts(
+		[
+			'post_type'      => 'page',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'lang'           => '',
+			'meta_key'       => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value'     => $template, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		]
+	);
+
+	if ( ! $pages ) {
+		throw new RuntimeException( sprintf( 'No page uses the template %s.', $template ) );
+	}
+
+	$no_sync  = '__return_empty_array';
+	$acf_sync = [ 'WP_Syntex\\Polylang_Pro\\Integrations\\ACF\\Dispatcher', 'update' ];
+	$had_acf  = has_filter( 'acf/update_value', $acf_sync );
+	add_filter( 'pll_copy_post_metas', $no_sync, 999 );
+	remove_filter( 'acf/update_value', $acf_sync, 5 );
+
+	$report = [];
+
+	try {
+		foreach ( $pages as $page ) {
+			$lang = function_exists( 'pll_get_post_language' ) ? ( pll_get_post_language( $page->ID ) ?: 'en' ) : 'en';
+			$faq  = $content[ $lang ] ?? null;
+
+			if ( ! $faq ) {
+				$report[] = sprintf( '#%d (%s): no FAQ text for this language, skipped', $page->ID, $lang );
+				continue;
+			}
+
+			// Raw (unformatted) rows keep every existing block exactly as stored.
+			$rows = (array) get_field( $blocks_key, $page->ID, false );
+
+			if ( in_array( 'faq', wp_list_pluck( $rows, 'acf_fc_layout' ), true ) ) {
+				$report[] = sprintf( '#%d (%s): already has an FAQ block, skipped', $page->ID, $lang );
+				continue;
+			}
+
+			$items = [];
+
+			foreach ( $faq['items'] as $item ) {
+				$items[] = [
+					$keys['items.question'] => $item[0],
+					$keys['items.answer']   => $item[1],
+				];
+			}
+
+			$row = [
+				'acf_fc_layout'  => 'faq',
+				$keys['title']    => $faq['title'],
+				$keys['subtitle'] => '',
+				$keys['items']    => $items,
+				$keys['settings'] => [
+					$keys['settings.border_top']    => 1,
+					$keys['settings.border_bottom'] => 0,
+					$keys['settings.schema']        => 1,
+				],
+			];
+
+			$position = $before ? array_search( $before, wp_list_pluck( $rows, 'acf_fc_layout' ), true ) : false;
+			$position = false === $position ? count( $rows ) : $position;
+			array_splice( $rows, $position, 0, [ $row ] );
+
+			update_field( $blocks_key, $rows, $page->ID );
+			$report[] = sprintf( '#%d (%s): FAQ added as block %d', $page->ID, $lang, $position + 1 );
+		}
+	} finally {
+		remove_filter( 'pll_copy_post_metas', $no_sync, 999 );
+
+		if ( false !== $had_acf ) {
+			add_filter( 'acf/update_value', $acf_sync, 5, 3 );
+		}
+	}
+
+	if ( function_exists( 'vzo__llms_flush' ) ) {
+		vzo__llms_flush();
+	}
+
+	return implode( '. ', $report ) . '.';
+}

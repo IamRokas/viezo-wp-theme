@@ -6,8 +6,8 @@
  * cookies before consent, and the choice can be changed or withdrawn later.
  *
  * - Necessary only by default. Nothing optional is stored until the visitor chooses.
- * - GA4 (inc/analytics.php) runs in Consent Mode with analytics_storage "denied" until "Accept all",
- *   so it sets no cookies before consent.
+ * - GA4 (inc/analytics.php) isn't loaded at all until "Accept all" (basic consent mode, Viezo
+ *   2026-12-05): no cookies and no requests to Google before consent.
  * - Microsoft Clarity (plugin) is unhooked and only loaded after "Accept all".
  * - The choice is stored in localStorage "vzo_consent" ({ choice: "all" | "necessary", at }) for
  *   12 months, then the banner asks again. Visitors who clicked "OK" on the old GlowCookies banner
@@ -15,7 +15,7 @@
  * - "Cookie settings" in the footer reopens the banner. "Reject optional" after an earlier
  *   "Accept all" revokes consent and deletes the analytics cookies on this domain.
  *
- * Not covered: Tidio chat loads independently (see docs/seo-geo/releases/2026-10-29-titles-consent.md).
+ * Tidio chat loads independently of the banner: Viezo wants the chat always available (2026-12-05).
  *
  * @package Viezo
  */
@@ -161,12 +161,16 @@ function vzo__consent_script() {
 
 		function apply(choice) {
 			var granted = choice === 'all';
-			if (typeof window.gtag === 'function') {
-				window.gtag('consent', 'update', { analytics_storage: granted ? 'granted' : 'denied' });
-			}
 			if (granted) {
+				if (typeof window.vzoLoadGa4 === 'function') {
+					window.vzoLoadGa4();
+				}
 				loadClarity();
 			} else {
+				// Revoked in this page view: tell GA4 (if it was loaded), then remove its cookies.
+				if (typeof window.vzoGa4Loaded === 'function' && window.vzoGa4Loaded()) {
+					window.gtag('consent', 'update', { analytics_storage: 'denied' });
+				}
 				if (typeof window.clarity === 'function') {
 					window.clarity('consent', false);
 				}

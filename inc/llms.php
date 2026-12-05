@@ -251,6 +251,7 @@ function vzo__llms_build( $full ) {
 		$l[] = '- Pricing: on request. The setup builder on the pricing page collects the machines to monitor and Viezo replies with an offer.';
 		$l[] = '- Markets: industrial plants in Europe, with content in English and Polish.';
 		$l[] = '- LinkedIn: ' . $company['linkedin'];
+		$l[] = '- YouTube: ' . $company['youtube'];
 
 		$sonora = vzo__seo_sonora_facts();
 

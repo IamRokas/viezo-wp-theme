@@ -20,8 +20,8 @@ Client-side to-do list (Bing, Google Business Profile, Crunchbase, Wikidata, Lin
 | S-02 | Product / SoftwareApplication schema for Sonora | Dev | S | H | done 2026-10-14 | audit |
 | S-03 | Article schema on case studies (client, industry as about/mentions) | Dev | S | H | done 2026-10-14 | audit |
 | S-04 | Publish llms.txt (EN, links to PL) | Dev | S | M | done 2026-10-14 | audit, comp/tractian, waites |
-| C-01 | Fix H1s (Contact EN/PL, Sonora, Pricing, Case studies) + meta descriptions on 27 URLs | Dev drafts, Viezo approves | S | M | todo | audit |
-| M-01 | Connect Search Console + Bing Webmaster Tools, submit sitemaps, link GSC to GA4 | Viezo access | S | H | doing (GSC export received 2026-10-14) | audit |
+| C-01 | Fix H1s (Contact EN/PL, Sonora, Pricing, Case studies) + meta descriptions on 27 URLs | Dev drafts, Viezo approves | S | M | draft for Viezo's approval: c-01-page-headings.md (2026-12-05) | audit |
+| M-01 | Connect Search Console + Bing Webmaster Tools, submit sitemaps, link GSC to GA4 | Viezo access | S | H | done: GSC + Bing Webmaster Tools (Viezo, 2026-12) | audit |
 | M-02 | GA4 report/segment for AI referrals (chatgpt.com, perplexity.ai, copilot, gemini) | Dev | S | M | steps in release 2026-10-14 | audit |
 
 ## Phase 2 · Content that ranks and gets cited (months 1–3)
@@ -33,8 +33,8 @@ Client-side to-do list (Bing, Google Business Profile, Crunchbase, Wikidata, Lin
 | C-04 | Industry landing pages from case-study categories | Viezo + Dev | L | H | todo | audit, comp/acoem, waites |
 | C-05 | 6–8 explainer pages EN + PL | Viezo expertise, writer | L | H | todo | audit, comp/waites, fluke, skf |
 | C-06 | Restructure Sonora page: clear H1, how it works, specs table, FAQ, case links | Dev + Viezo | M | M | todo | audit, comp/fluke, augury |
-| A-01 | Google Business Profile, Crunchbase, Wikidata (G2/Capterra on hold: no reviews for now) | Viezo | M | M | todo (G2/Capterra on hold 2026-10-21) | audit |
-| A-02 | Partner/distributor backlinks (Techvitas, Ruven, Sujan, TGD, IMA Schelling) | Viezo | M | M | todo | audit |
+| A-01 | Google Business Profile, Crunchbase, Wikidata (G2/Capterra on hold: no reviews for now) | Viezo | M | M | partly: Google Business Profile, YouTube done by Viezo; Dealroom + Crunchbase (profile exists) pending Viezo (DP has logins) | audit |
+| A-02 | Partner/distributor backlinks (Techvitas, Ruven, Sujan, TGD, IMA Schelling) | Viezo | M | M | Ruven asked (Viezo, 2026-12); LINPRA already links viezo.lt; Sujan page is Powerail-era, skipped for now | audit |
 
 ## Phase 3 · Authority and infrastructure (months 3–6)
 
@@ -57,7 +57,7 @@ Added from `02-insights/learnings.md`.
 | C-11 | Tag cases by asset + fault (new taxonomies), filterable archive, indexable term pages | Dev | M | H | todo | comp/assetwatch, icare |
 | C-12 | Glossary 20–25 terms EN/PL, definition first, DefinedTermSet schema | Viezo + writer | M | M | todo | comp/tractian, assetwatch |
 | C-13 | Sonora specs page (HTML table) + 8–12 FAQs with FAQPage schema | Viezo facts, Dev | S | M | done: FAQ live on Sonora EN/PL (2.3.0); Polish reviewed by Viezo | comp/iotflows, skf, fluke, sensoteq |
-| C-14 | Pricing page text **without prices** (no public prices, Viezo 2026-10-21): what drives cost, sensors per machine, typical setups | Viezo approves, Dev | S | H | todo: no prices or price ranges (confirmed again 2026-10-29); only what drives setup size, from approved FAQ facts. Drop if Viezo objects | comp/iotflows, banner, waites, petasense |
+| C-14 | Pricing page text **without prices** (no public prices, Viezo 2026-10-21): what drives cost, sensors per machine, typical setups | Viezo approves, Dev | S | H | ready in 2.5.0: Pricing FAQ with Viezo's sizing text (no prices) | comp/iotflows, banner, waites, petasense |
 | C-15 | Comparison content: "Wireless vs route-based" first, later "Sonora vs Tractian/Waites" | Viezo + writer | M | M | todo | comp/tractian |
 | C-16 | "When wireless isn't the right fit" article EN/PL | writer | S | M | todo | comp/sensoteq, petasense |
 | C-17 | Expand flagship cases: **Vilpak, CIE LT Forge, IMA Schelling only**, no client quotes; chart + damaged-part photo + timeline from Viezo | Viezo facts, writer | M | H | dropped 2026-10-29: no engineer material (charts, photos) available | comp/petasense, tractian, icare |
@@ -70,8 +70,8 @@ Added from `02-insights/learnings.md`.
 | A-04 | Ask ~10 case-study clients for G2/Capterra reviews (after A-01) | Viezo | M | M | on hold 2026-10-21: no client reviews for now | comp/assetwatch |
 | A-05 | 2 releases/year to PL maintenance trade media + LT/Baltic tech media | Viezo | M | M | todo | comp/schaeffler-optime, sensoteq |
 | C-20 | Rename the 4–5 vague case-study URLs (bearing-fault, pump-failure, fan-fault, motor-defect; kekava-… if Viezo wants the client name out), with 301s. (Setup builder stores case-study post IDs on the Pricing page, so URLs can change safely; slugs are only a fallback.) Only after the C-03 title results are measured (Search Console, 4–6 weeks) | Dev | S | L | later (after C-03 measured) | decision 2026-10-29 |
-| T-08 | 301 redirects for old-site URLs that still get traffic or links (404 now): /technology/ (StartUs link), /early-detection-of-wheel-defects/ (25 clicks, 1,364 impr.), Powerail case, /case-study/planer-bearing-fault/, old case-study-type terms, 2 PDFs, /about-us/. Targets depend on whether the railway business is still active | Dev, Viezo decision | S | M | ready in 2.4.2 (Powerail discontinued 2026-10-29 → railway URLs to home) | check 2026-10-29 |
-| M-05 | Cookie consent: Accept all / Reject optional, Cookie settings link, GA4 + Clarity only after consent (Viezo request 2026-10-29) | Dev | S | H | ready in 2.4.0 | client |
+| T-08 | 301 redirects for old-site URLs that still get traffic or links (404 now): /technology/ (StartUs link), /early-detection-of-wheel-defects/ (25 clicks, 1,364 impr.), Powerail case, /case-study/planer-bearing-fault/, old case-study-type terms, 2 PDFs, /about-us/. Targets depend on whether the railway business is still active | Dev, Viezo decision | S | M | done in 2.4.2; 2 PDFs need the .htaccess lines from release 2026-12-05 | check 2026-10-29 |
+| M-05 | Cookie consent: Accept all / Reject optional, Cookie settings link, GA4 + Clarity only after consent (Viezo request 2026-10-29) | Dev | S | H | done (2.4.0); 2.5.0: GA4 only after consent (basic mode, Viezo 2026-12-05); Tidio always on | client |
 | M-04 | Quarterly competitor re-check (profiles + matrix) | Dev | S | L | todo | comp |
 
 Rule from competitor research: no AggregateRating in schema until there are real reviews, and then only with the real count (see `02-insights/learnings.md`, "What not to copy").

@@ -1,0 +1,38 @@
+# Release 2026-12-05 · GA4 only after consent, Pricing FAQ (theme 2.5.0)
+
+## What's in it
+
+| Backlog | Change | Where |
+|---|---|---|
+| M-05 | **GA4 isn't loaded at all before "Accept all"** (basic consent mode). Viezo asked to keep the old setup only if pre-consent pings are clearly GDPR-compliant; that is disputed among EU regulators, so we took the safe option. Before consent `gtag` is a no-op: events (e.g. from the setup builder) are dropped, not queued. Reports now include only visitors who accepted. | `inc/analytics.php`, `inc/consent.php` |
+| C-14 | FAQ on the Pricing pages (EN/PL) with Viezo's sizing text: "1–2 sensors per machine, about one gateway per 10 sensors…", plus the approved installation and machine-range answers. No prices. | seed `seo-pricing-faq`, shared helper `vzo__seed_add_faq_block()` in `inc/seeds.php` |
+| S-01 | YouTube channel (youtube.com/@Viezo) added to the Organization `sameAs` and llms-full.txt | `inc/seo.php`, `inc/llms.php` |
+| S-06 | Gateway ratio added to the Sonora facts in llms-full.txt | `inc/seo.php` |
+
+Decided, no change: **Tidio chat stays always on**, regardless of the cookie choice (Viezo, 2026-12-05).
+
+## Deploy
+
+1. `npm run zip` → upload (Replace current with uploaded).
+2. **Tools → Viezo seeds → SEO: FAQ on the Pricing pages → Run.** Expected: "FAQ added as block 2" for EN and PL.
+3. Clear the LiteSpeed cache, if active.
+4. **Sonora datasheet PDF redirect** (still 404 after 2.4.2: WebP Express's `wp-content/uploads/.htaccess` turns off WordPress's rules in that folder). Over SSH, add to the top of the root `.htaccess`:
+
+   ```apache
+   # BEGIN Viezo legacy files
+   Redirect 301 /wp-content/uploads/2021/01/Sonora_Sensors_Datasheet.pdf https://viezo.lt/for-factory-owners-sonora/
+   Redirect 301 /wp-content/uploads/2021/01/VIEZO-Railways.pdf https://viezo.lt/
+   # END Viezo legacy files
+   ```
+
+   Check: `curl -sI https://viezo.lt/wp-content/uploads/2021/01/Sonora_Sensors_Datasheet.pdf` shows `301`.
+
+## Verify
+
+- Private window, DevTools → Network, filter "google": before clicking the banner there are **no** requests to googletagmanager.com or google-analytics.com and no `_ga` cookie. After "Accept all", gtag.js and a `g/collect` request appear.
+- /pricing/ and /pl/ceny/: "Sizing your Sonora system" / "Jak dobrać wielkość systemu Sonora" with 3 questions. The page source has `"@type":"FAQPage"`.
+- Page source of any page: `"sameAs"` includes the YouTube URL.
+
+## Tested locally (2026-12-05)
+
+Network capture in headless Chrome: 0 requests to Google or Clarity and no cookies before consent, and an event fired before consent was never sent. After "Accept all": gtag.js, one collect hit, `_ga`/`_clck` cookies. Returning visitor who accepted: loads at once. "Reject optional": cookies deleted, nothing requested after reload. Pricing seed added the FAQ as block 2 of 3 (EN/PL); re-runs skip. The refactored Sonora seed still skips (FAQ present).

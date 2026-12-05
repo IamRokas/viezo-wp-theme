@@ -32,6 +32,7 @@ function vzo__seo_company() {
 		'postal_code' => '02241',
 		'country'     => 'LT',
 		'linkedin'    => 'https://www.linkedin.com/company/viezo/',
+		'youtube'     => 'https://www.youtube.com/@Viezo',
 		'description' => 'Viezo is an industrial technology company in Vilnius, Lithuania. Its product Sonora is a wireless vibration monitoring system for predictive maintenance that detects developing faults in rotating machinery before they cause unplanned downtime.',
 	];
 }
@@ -346,6 +347,7 @@ function vzo__schema_organization( $data ) {
 
 	$same_as         = (array) ( $data['sameAs'] ?? [] );
 	$same_as[]       = $company['linkedin'];
+	$same_as[]       = $company['youtube'];
 	$data['sameAs']  = array_values( array_unique( $same_as ) );
 
 	return $data;
@@ -380,7 +382,7 @@ function vzo__seo_sonora_facts() {
 		'facts' => [
 			'Installing a Sonora sensor takes about 1 minute and needs no IT support; connecting the gateway may need IT help depending on the factory network.',
 			'Sonora monitors rotating industrial machinery between 100 and 15,000 RPM: motors, pumps, compressors, fans, gearboxes, spindles and conveyors. Machines outside this range or with unsuitable mounting conditions are assessed individually.',
-			'Typically 1–2 sensors per machine are enough, usually near the front and rear bearings; it depends on the machine and the components monitored.',
+			'Typically 1–2 sensors per machine are enough, usually near the front and rear bearings, with about one gateway per 10 sensors; the exact setup depends on the machines, the components monitored, the installation environment and the site layout.',
 			'Analysis is semi-automated: algorithms analyse the raw vibration data automatically, Viezo\'s analytics team reviews potential anomalies, and validated defects appear in the Sonora dashboard with maintenance recommendations.',
 			'Sonora identifies vibration patterns of bearing wear and developing bearing defects, shaft and coupling misalignment, mechanical looseness, imbalance of rotating components, gearbox and gear defects, belt and pulley problems, and other abnormal vibration. Detection depends on the machine, sensor placement, operating conditions and available data.',
 		],
