@@ -1,4 +1,6 @@
-# Release 2026-12-05 · GA4 only after consent, Pricing FAQ (theme 2.5.0)
+# Release 2026-12-05 · GA4 only after consent, Pricing FAQ, first topic page (theme 2.5.0 / 2.5.1)
+
+**2.5.1** adds the seed for the machine and fault pages (sample: Fans, as drafts) on top of 2.5.0. Deploy 2.5.1.
 
 ## What's in it
 
@@ -15,8 +17,9 @@ Decided, no change: **Tidio chat stays always on**, regardless of the cookie cho
 
 1. `npm run zip` → upload (Replace current with uploaded).
 2. **Tools → Viezo seeds → SEO: FAQ on the Pricing pages → Run.** Expected: "FAQ added as block 2" for EN and PL.
-3. Clear the LiteSpeed cache, if active.
-4. **Sonora datasheet PDF redirect** (still 404 after 2.4.2: WebP Express's `wp-content/uploads/.htaccess` turns off WordPress's rules in that folder). Over SSH, add to the top of the root `.htaccess`:
+3. **Optional, for review:** Tools → Viezo seeds → **SEO: machine and fault pages (drafts)** → Run. Two drafts are created under Pages ("Vibration monitoring for industrial fans", EN and PL). Preview them; they are not public until published.
+4. Clear the LiteSpeed cache, if active.
+5. **Sonora datasheet PDF redirect** (still 404 after 2.4.2: WebP Express's `wp-content/uploads/.htaccess` turns off WordPress's rules in that folder). Over SSH, add to the top of the root `.htaccess`:
 
    ```apache
    # BEGIN Viezo legacy files

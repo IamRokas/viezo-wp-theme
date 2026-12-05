@@ -52,8 +52,8 @@ Added from `02-insights/learnings.md`.
 
 | ID | Task | Owner | Effort | Impact | Status | Src |
 |---|---|---|---|---|---|---|
-| C-09 | ~6 asset pages EN/PL (motors, fans, pumps, gearboxes, compressors, conveyors/belts) linking matching cases | Viezo + Dev | L | H | todo | comp/augury, assetwatch, petasense |
-| C-10 | ~5 fault pages EN/PL (bearing wear, imbalance, misalignment, looseness, belt) linking cases | Viezo + Dev | L | H | todo | comp/fluke, icare |
+| C-09 | ~6 asset pages EN/PL (motors, fans, pumps, gearboxes, compressors, conveyors/belts) linking matching cases | Viezo + Dev | L | H | sample (Fans EN/PL) built as drafts 2026-12-05, seed seo-topic-pages; plan: c-09-topic-pages.md | comp/augury, assetwatch, petasense |
+| C-10 | ~5 fault pages EN/PL (bearing wear, imbalance, misalignment, looseness, belt) linking cases | Viezo + Dev | L | H | planned in c-09-topic-pages.md (bearing wear; imbalance and misalignment) | comp/fluke, icare |
 | C-11 | Tag cases by asset + fault (new taxonomies), filterable archive, indexable term pages | Dev | M | H | todo | comp/assetwatch, icare |
 | C-12 | Glossary 20–25 terms EN/PL, definition first, DefinedTermSet schema | Viezo + writer | M | M | todo | comp/tractian, assetwatch |
 | C-13 | Sonora specs page (HTML table) + 8–12 FAQs with FAQPage schema | Viezo facts, Dev | S | M | done: FAQ live on Sonora EN/PL (2.3.0); Polish reviewed by Viezo | comp/iotflows, skf, fluke, sensoteq |
