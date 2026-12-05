@@ -10,7 +10,8 @@
  *
  * Content comes only from the existing case studies and facts Viezo approved (no prices, no
  * client names, no new claims; see docs/seo-geo/04-backlog/client-questions-2026-10.md).
- * Pages that already exist (by slug) are skipped, so re-running only adds new topics.
+ * Pages that already exist (by slug) are skipped, so re-running only adds new topics; an existing
+ * page whose FAQ block has no questions gets them filled in.
  *
  * Start: one sample page (fans). More topics are added to $vzo_topic_pages after Viezo approves it.
  *
@@ -179,13 +180,30 @@ return [
 					$t        = $def[ $lang ];
 					$existing = get_posts( [ 'post_type' => 'page', 'name' => $t['slug'], 'post_status' => 'any', 'posts_per_page' => 1, 'lang' => '' ] );
 
+					$cases      = array_values( array_filter( array_map( function ( $slug ) use ( $find_case, $lang ) { return $find_case( $slug, $lang ); }, $def['cases'] ) ) );
+					$faq_values = [
+						'title'    => $t['faq_title'],
+						'subtitle' => '',
+						'items'    => array_map( function ( $q ) { return [ 'question' => $q[0], 'answer' => $q[1] ]; }, $t['faq'] ),
+						'settings' => [ 'border_top' => 0, 'border_bottom' => 0, 'schema' => 1 ],
+					];
+
 					if ( $existing ) {
-						$created[ $lang ] = (int) $existing[0]->ID;
-						$report[]         = sprintf( '%s/%s: exists (#%d), skipped', $topic, $lang, $existing[0]->ID );
+						$page_id          = (int) $existing[0]->ID;
+						$created[ $lang ] = $page_id;
+						$raw              = (array) get_field( 'field_622ba61b52bfa', $page_id, false );
+						$faq_index        = array_search( 'faq', wp_list_pluck( $raw, 'acf_fc_layout' ), true );
+
+						// Existing page: only fill an FAQ block that was left without questions.
+						if ( false !== $faq_index && ! vzo__seed_faq_count( $page_id, $faq_index ) ) {
+							vzo__seed_write_layout_meta( $page_id, $faq_index, $layouts['faq'], $faq_values );
+							$report[] = sprintf( '%s/%s: exists (#%d), empty FAQ filled with %d questions', $topic, $lang, $page_id, vzo__seed_faq_count( $page_id, $faq_index ) );
+						} else {
+							$report[] = sprintf( '%s/%s: exists (#%d), skipped', $topic, $lang, $page_id );
+						}
+
 						continue;
 					}
-
-					$cases = array_values( array_filter( array_map( function ( $slug ) use ( $find_case, $lang ) { return $find_case( $slug, $lang ); }, $def['cases'] ) ) );
 
 					$page_id = wp_insert_post(
 						[
@@ -228,17 +246,22 @@ return [
 							'see_more' => [ 'title' => $t['all_cases'][0], 'url' => $t['all_cases'][1], 'target' => '' ],
 						]
 					);
-					$rows[] = [ 'acf_fc_layout' => 'faq' ] + $vzo_acf_by_name(
-						$layouts['faq']['sub_fields'],
-						[
-							'title'    => $t['faq_title'],
-							'subtitle' => '',
-							'items'    => array_map( function ( $q ) { return [ 'question' => $q[0], 'answer' => $q[1] ]; }, $t['faq'] ),
-							'settings' => [ 'border_top' => 0, 'border_bottom' => 0, 'schema' => 1 ],
-						]
-					);
+					$case_values = [
+						'title'    => $t['cases_title'],
+						'cases'    => $cases,
+						'see_more' => [ 'title' => $t['all_cases'][0], 'url' => $t['all_cases'][1], 'target' => '' ],
+					];
+					$rows[]      = [ 'acf_fc_layout' => 'faq' ] + $vzo_acf_by_name( $layouts['faq']['sub_fields'], $faq_values );
 
 					update_field( 'field_622ba61b52bfa', $rows, $page_id );
+
+					// Write both blocks' values directly as well, so they are never left empty.
+					vzo__seed_write_layout_meta( $page_id, 0, $layouts['case_studies'], $case_values );
+					vzo__seed_write_layout_meta( $page_id, 1, $layouts['faq'], $faq_values );
+
+					if ( ! vzo__seed_faq_count( $page_id, 1 ) ) {
+						throw new RuntimeException( sprintf( '%s/%s: page #%d created but its FAQ questions could not be saved.', $topic, $lang, $page_id ) );
+					}
 
 					update_post_meta( $page_id, '_yoast_wpseo_title', $t['seo_title'] );
 					update_post_meta( $page_id, '_yoast_wpseo_metadesc', $t['description'] );

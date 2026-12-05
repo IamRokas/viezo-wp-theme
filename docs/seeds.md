@@ -67,7 +67,8 @@ return [
 Helpers (in `inc/seeds.php`):
 
 - `vzo__seed_find_page_by_template( $template )` returns the page ID using a template, in the default Polylang language.
-- `vzo__seed_add_faq_block( $template, $content, $before )` adds an FAQ block to every page using a template, per language, before the first block of layout `$before`. Skips pages that already have one.
+- `vzo__seed_add_faq_block( $template, $content, $before )` adds an FAQ block to every page using a template, per language, before the first block of layout `$before`. Skips pages with a filled FAQ block; fills an FAQ block that has no questions.
+- `vzo__seed_write_layout_meta( $post_id, $index, $layout, $values )` stores a block's values directly in ACF's meta format (also used after `update_field()` so seeded blocks are never empty). `vzo__seed_faq_count()` reads back the number of questions.
 - `vzo__seed_import_image( $path )` imports `seeds/assets/{$path}` (image or video) into the Media Library once and returns the attachment ID, or `0` if the file is missing.
 
 Throwing an exception marks the run as failed and shows the message.

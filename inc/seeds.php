@@ -330,8 +330,24 @@ function vzo__seed_add_faq_block( $template, array $content, $before = '' ) {
 			// Raw (unformatted) rows keep every existing block exactly as stored.
 			$rows = (array) get_field( $blocks_key, $page->ID, false );
 
-			if ( in_array( 'faq', wp_list_pluck( $rows, 'acf_fc_layout' ), true ) ) {
-				$report[] = sprintf( '#%d (%s): already has an FAQ block, skipped', $page->ID, $lang );
+			$values = [
+				'title'    => $faq['title'],
+				'subtitle' => '',
+				'items'    => array_map( function ( $item ) { return [ 'question' => $item[0], 'answer' => $item[1] ]; }, $faq['items'] ),
+				'settings' => [ 'border_top' => 1, 'border_bottom' => 0, 'schema' => 1 ],
+			];
+
+			$existing = array_search( 'faq', wp_list_pluck( $rows, 'acf_fc_layout' ), true );
+
+			if ( false !== $existing ) {
+				if ( vzo__seed_faq_count( $page->ID, $existing ) > 0 ) {
+					$report[] = sprintf( '#%d (%s): already has a filled FAQ block, skipped', $page->ID, $lang );
+					continue;
+				}
+
+				// An FAQ block without questions (e.g. from an earlier run): fill it where it is.
+				vzo__seed_write_layout_meta( $page->ID, $existing, $layout, $values );
+				$report[] = sprintf( '#%d (%s): empty FAQ block %d filled with %d questions', $page->ID, $lang, $existing + 1, vzo__seed_faq_count( $page->ID, $existing ) );
 				continue;
 			}
 
@@ -361,7 +377,17 @@ function vzo__seed_add_faq_block( $template, array $content, $before = '' ) {
 			array_splice( $rows, $position, 0, [ $row ] );
 
 			update_field( $blocks_key, $rows, $page->ID );
-			$report[] = sprintf( '#%d (%s): FAQ added as block %d', $page->ID, $lang, $position + 1 );
+
+			// Write the FAQ values directly as well, so they are stored even if ACF's save skipped them.
+			vzo__seed_write_layout_meta( $page->ID, $position, $layout, $values );
+
+			$count = vzo__seed_faq_count( $page->ID, $position );
+
+			if ( ! $count ) {
+				throw new RuntimeException( sprintf( '#%d (%s): FAQ block added but its questions could not be saved.', $page->ID, $lang ) );
+			}
+
+			$report[] = sprintf( '#%d (%s): FAQ added as block %d with %d questions', $page->ID, $lang, $position + 1, $count );
 		}
 	} finally {
 		remove_filter( 'pll_copy_post_metas', $no_sync, 999 );
@@ -376,4 +402,84 @@ function vzo__seed_add_faq_block( $template, array $content, $before = '' ) {
 	}
 
 	return implode( '. ', $report ) . '.';
+}
+
+/**
+ * Store a flexible-content row's values directly in post meta, the way ACF stores them
+ * ("blocks_3_title" + "_blocks_3_title" = field key; repeaters as a row count plus
+ * "blocks_3_items_0_question"; groups as "blocks_3_settings_schema"). Used next to update_field()
+ * so seeded blocks are never left empty. Leftover repeater rows beyond the new count are removed.
+ *
+ * @param int    $post_id Post ID.
+ * @param int    $index   Row index in the "blocks" field.
+ * @param array  $layout  ACF layout definition (with sub_fields).
+ * @param array  $values  Values by sub-field name (repeaters: list of rows by name; groups: by name).
+ * @param string $parent  Flexible content field name.
+ */
+function vzo__seed_write_layout_meta( $post_id, $index, array $layout, array $values, $parent = 'blocks' ) {
+	global $wpdb;
+
+	$write = function ( $prefix, array $fields, array $values ) use ( &$write, $post_id, $wpdb ) {
+		foreach ( $fields as $field ) {
+			if ( ! array_key_exists( $field['name'], $values ) ) {
+				continue;
+			}
+
+			$name  = $prefix . '_' . $field['name'];
+			$value = $values[ $field['name'] ];
+
+			update_post_meta( $post_id, '_' . $name, $field['key'] );
+
+			if ( 'group' === $field['type'] ) {
+				update_post_meta( $post_id, $name, '' );
+				$write( $name, $field['sub_fields'], (array) $value );
+			} elseif ( 'repeater' === $field['type'] ) {
+				$rows = array_values( (array) $value );
+				update_post_meta( $post_id, $name, count( $rows ) );
+
+				foreach ( $rows as $i => $row ) {
+					$write( $name . '_' . $i, $field['sub_fields'], (array) $row );
+				}
+
+				// Remove rows left from a longer earlier value.
+				$like = $wpdb->esc_like( $name . '_' ) . '%';
+				foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT meta_key FROM {$wpdb->postmeta} WHERE post_id = %d AND ( meta_key LIKE %s OR meta_key LIKE %s )", $post_id, $like, '\\_' . $like ) ) as $key ) {
+					if ( preg_match( '/^_?' . preg_quote( $name, '/' ) . '_(\d+)_/', $key, $m ) && (int) $m[1] >= count( $rows ) ) {
+						delete_post_meta( $post_id, $key );
+					}
+				}
+			} elseif ( 'true_false' === $field['type'] ) {
+				update_post_meta( $post_id, $name, $value ? 1 : 0 );
+			} elseif ( 'relationship' === $field['type'] ) {
+				update_post_meta( $post_id, $name, array_map( 'strval', array_map( 'intval', (array) $value ) ) );
+			} else {
+				update_post_meta( $post_id, $name, $value );
+			}
+		}
+	};
+
+	$write( $parent . '_' . (int) $index, $layout['sub_fields'], $values );
+	wp_cache_delete( $post_id, 'post_meta' );
+}
+
+/**
+ * Number of non-empty questions in an FAQ block row.
+ *
+ * @param int    $post_id Post ID.
+ * @param int    $index   Row index in the "blocks" field.
+ * @param string $parent  Flexible content field name.
+ * @return int
+ */
+function vzo__seed_faq_count( $post_id, $index, $parent = 'blocks' ) {
+	$prefix = $parent . '_' . (int) $index . '_items';
+	$rows   = (int) get_post_meta( $post_id, $prefix, true );
+	$count  = 0;
+
+	for ( $i = 0; $i < $rows; $i++ ) {
+		if ( '' !== trim( (string) get_post_meta( $post_id, $prefix . '_' . $i . '_question', true ) ) ) {
+			++$count;
+		}
+	}
+
+	return $count;
 }

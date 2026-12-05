@@ -1,6 +1,14 @@
 # Release 2026-12-05 · GA4 only after consent, Pricing FAQ, first topic page (theme 2.5.0 / 2.5.1)
 
-**2.5.1** adds the seed for the machine and fault pages (sample: Fans, as drafts) on top of 2.5.0. Deploy 2.5.1.
+**2.5.1** adds the seed for the machine and fault pages (sample: Fans, as drafts) on top of 2.5.0. **2.5.2** fixes FAQ blocks that the seeds left without questions on production. Deploy 2.5.2.
+
+### 2.5.2 · Empty FAQ blocks
+
+On production the Pricing seed (and the topic-page seed) created the FAQ block, but ACF stored it without its questions, so the page showed no FAQ. Locally it worked, so the cause is environment-specific. The seeds now:
+- **also write the block's values directly** in ACF's storage format (`vzo__seed_write_layout_meta()` in `inc/seeds.php`), then read them back and fail loudly if the questions are missing;
+- **fill an existing FAQ block that has no questions** in place, instead of skipping it. A filled FAQ block is still left alone.
+
+**After uploading 2.5.2, run again:** "SEO: FAQ on the Pricing pages" (expect "empty FAQ block 2 filled with 3 questions") and "SEO: machine and fault pages (drafts)" (expect "exists (#…), empty FAQ filled" for the Fans drafts).
 
 ## What's in it
 
