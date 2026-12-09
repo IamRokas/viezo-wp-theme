@@ -1,6 +1,6 @@
 <?php
 /**
- * Google Analytics 4 (gtag.js) with Google Consent Mode v2.
+ * Google Analytics 4 (gtag.js) with Google Consent Mode v2, plus Fathom (cookieless, no consent needed).
  *
  * - Measurement ID: Settings → Viezo Settings → Analytics (field "GA4 Measurement ID"),
  *   falling back to VZO_GA4_DEFAULT_ID. Enter "off" to disable.
@@ -85,3 +85,24 @@ function vzo__ga4_tag() {
 	<?php
 }
 add_action( 'wp_head', 'vzo__ga4_tag', 1 );
+
+/**
+ * Fathom Analytics (added 2026-12-09): cookieless, privacy-first visit counts.
+ *
+ * Fathom sets no cookies and stores no personal data, so it doesn't need consent and loads for
+ * every visitor. It shows the real number of visits, which GA4 no longer does: GA4 only counts
+ * visitors who click "Accept all" (see inc/consent.php).
+ */
+const VZO_FATHOM_SITE_ID = 'GODCBULV';
+
+/**
+ * Print the Fathom tag in <head>.
+ */
+function vzo__fathom_tag() {
+	?>
+	<!-- Fathom - beautiful, simple website analytics -->
+	<script src="https://cdn.usefathom.com/script.js" data-site="<?php echo esc_attr( VZO_FATHOM_SITE_ID ); ?>" defer></script>
+	<!-- / Fathom -->
+	<?php
+}
+add_action( 'wp_head', 'vzo__fathom_tag', 2 );

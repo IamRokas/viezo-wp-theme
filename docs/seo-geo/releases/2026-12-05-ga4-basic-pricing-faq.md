@@ -1,6 +1,14 @@
 # Release 2026-12-05 · GA4 only after consent, Pricing FAQ, first topic page (theme 2.5.0 / 2.5.1)
 
-**2.5.1** adds the seed for the machine and fault pages (sample: Fans, as drafts) on top of 2.5.0. **2.5.2** fixes FAQ blocks that the seeds left without questions on production. **2.5.3** redesigns the topic pages. **2.5.4** adds the Polish Terms of Use. Deploy 2.5.4.
+**2.5.1** adds the seed for the machine and fault pages (sample: Fans, as drafts) on top of 2.5.0. **2.5.2** fixes FAQ blocks that the seeds left without questions on production. **2.5.3** redesigns the topic pages. **2.5.4** adds the Polish Terms of Use. **2.5.5** adds Fathom Analytics. Deploy 2.5.5.
+
+### 2.5.5 · Fathom Analytics (2026-12-09)
+
+GA4 numbers dropped sharply from 13 October. That's measurement, not traffic: GA4 now counts only visitors who click "Accept all", where before it counted everyone, bots included, without consent. Search Console (cookie-free) shows Google clicks flat: 4.4/day before vs 4.3/day after.
+
+To see real visit counts again, Fathom (site ID `GODCBULV`) is added in `inc/analytics.php`. It's cookieless and stores no personal data, so it **loads for every visitor without consent**. Tested: it records the page view before any banner choice, sets no cookies, and Google/Clarity still send nothing before consent.
+
+Found during testing: **WPForms sets a `_wpfuuid` tracking cookie on every page before consent.** To switch it off: WPForms → Settings → General → GDPR Enhancements → enable, then "Disable User Cookies". Also consider adding Fathom to the Privacy Policy's list of processors.
 
 ### 2.5.4 · Polish Terms of Use
 

@@ -16,6 +16,7 @@
  *   "Accept all" revokes consent and deletes the analytics cookies on this domain.
  *
  * Tidio chat loads independently of the banner: Viezo wants the chat always available (2026-12-05).
+ * Fathom (inc/analytics.php) is cookieless and needs no consent, so it isn't handled here.
  *
  * @package Viezo
  */
